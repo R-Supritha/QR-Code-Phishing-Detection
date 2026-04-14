@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Shield — Result</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="result-page">
+
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="scan-line" aria-hidden="true"></div>
+
+  <!-- Verdict flash overlay -->
+  <div class="verdict-overlay {{ label }}" id="verdictOverlay" aria-hidden="true">
+    <span class="overlay-text">{{ label | upper }}</span>
+  </div>
+
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">▣</span>
+      <span class="logo-text">QR<strong>Shield</strong></span>
+    </div>
+    <nav class="header-nav">
+      <span class="nav-tag">v2.0</span>
+      <span class="nav-status"><span class="pulse"></span>Analysis Complete</span>
+    </nav>
+  </header>
+
+  <main class="main-wrap result-main">
+    <section class="result-layout">
+
+      <!-- ── Left: QR image ──────────────────────────────────────────── -->
+      <div class="result-image-card">
+        <p class="card-label">[ SCANNED IMAGE ]</p>
+        <div class="qr-frame {{ label }}">
+          <img src="{{ image_url }}" alt="Uploaded QR Code" class="qr-result-img" />
+          <div class="qr-corner tl"></div>
+          <div class="qr-corner tr"></div>
+          <div class="qr-corner bl"></div>
+          <div class="qr-corner br"></div>
+        </div>
+        <p class="card-filename">{{ filename }}</p>
+      </div>
+
+      <!-- ── Right: verdict + details ───────────────────────────────── -->
+      <div class="result-verdict-card">
+
+        <p class="verdict-eyebrow">[ CLASSIFICATION RESULT ]</p>
+
+        <!-- Badge -->
+        <div class="verdict-badge {{ label }}" id="verdictBadge">
+          <span class="badge-icon">{% if label == 'malicious' %}☠{% else %}✔{% endif %}</span>
+          <span class="badge-label">{{ label | upper }}</span>
+        </div>
+
+        <!-- Confidence bar -->
+        <div class="confidence-block">
+          <div class="confidence-header">
+            <span class="conf-label">Confidence</span>
+            <span class="conf-value" id="confValue">0%</span>
+          </div>
+          <div class="confidence-bar-track">
+            <div class="confidence-bar-fill {{ label }}"
+                 id="confBar" style="width:0%"
+                 data-target="{{ confidence }}"></div>
+          </div>
+        </div>
+
+        <!-- ── URL Panel ─────────────────────────────────────────────── -->
+        <div class="url-panel">
+          <p class="panel-label">[ DECODED URL ]</p>
+
+          {% if url %}
+            <div class="url-display">
+              <span class="url-icon">🔗</span>
+              <a href="{{ url }}" target="_blank" rel="noopener noreferrer"
+                 class="url-text">{{ url }}</a>
+            </div>
+
+            <!-- Risk flags grid -->
+            <div class="risk-grid">
+              <div class="risk-item {% if risk_flags.is_https %}ok{% else %}bad{% endif %}">
+                <span class="risk-dot"></span>
+                <span>{% if risk_flags.is_https %}HTTPS ✔{% else %}No HTTPS ✘{% endif %}</span>
+              </div>
+
+              <div class="risk-item {% if risk_flags.is_shortener %}bad{% else %}ok{% endif %}">
+                <span class="risk-dot"></span>
+                <span>{% if risk_flags.is_shortener %}URL Shortener ✘{% else %}Not Shortened ✔{% endif %}</span>
+              </div>
+
+              <div class="risk-item {% if risk_flags.has_ip %}bad{% else %}ok{% endif %}">
+                <span class="risk-dot"></span>
+                <span>{% if risk_flags.has_ip %}Raw IP Host ✘{% else %}Domain Host ✔{% endif %}</span>
+              </div>
+
+              <div class="risk-item {% if risk_flags.has_phishing_kw %}bad{% else %}ok{% endif %}">
+                <span class="risk-dot"></span>
+                <span>{% if risk_flags.has_phishing_kw %}Phishing Keywords ✘{% else %}No Phishing Keywords ✔{% endif %}</span>
+              </div>
+
+              <div class="risk-item {% if risk_flags.has_port %}bad{% else %}ok{% endif %}">
+                <span class="risk-dot"></span>
+                <span>{% if risk_flags.has_port %}Suspicious Port ✘{% else %}Standard Port ✔{% endif %}</span>
+              </div>
+            </div>
+
+            {% if risk_flags.phishing_words %}
+            <div class="kw-list">
+              <span class="kw-label">Keywords found:</span>
+              {% for kw in risk_flags.phishing_words %}
+                <span class="kw-tag">{{ kw }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Overall risk score bar -->
+            <div class="risk-score-row">
+              <span class="conf-label">URL Risk Score</span>
+              <span class="conf-value">{{ risk_flags.risk_count }}/5</span>
+            </div>
+            <div class="confidence-bar-track">
+              <div class="confidence-bar-fill malicious"
+              ></div>
+            </div>
+
+          {% else %}
+            <!-- No URL -->
+            <div class="no-url-box">
+              <span class="no-url-icon">⚠</span>
+              <div>
+                <p class="no-url-title">No URL detected</p>
+                <p class="no-url-sub">{{ url_status }}</p>
+                <p class="no-url-note">
+                  Classification is based on <strong>image (FFT) features only</strong>.
+                  URL analysis was not possible.
+                </p>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+        <!-- end url-panel -->
+
+        <!-- Verdict explanation -->
+        <div class="verdict-details">
+          {% if label == 'malicious' %}
+          <div class="detail-row danger">
+            <span class="detail-icon">⚠</span>
+            <p>Anomalous patterns detected. This QR code is likely <strong>malicious</strong>.
+               Do <strong>not</strong> scan or share it.</p>
+          </div>
+          <ul class="advice-list">
+            <li>Do not visit any URL encoded in this QR</li>
+            <li>Report to your security team if found in the wild</li>
+            <li>Delete the image from your device</li>
+          </ul>
+          {% else %}
+          <div class="detail-row safe">
+            <span class="detail-icon">✔</span>
+            <p>No malicious patterns detected. This QR code appears <strong>safe</strong>.</p>
+          </div>
+          <ul class="advice-list">
+            <li>Always verify the destination URL before entering credentials</li>
+            <li>Use a QR scanner that previews the URL first</li>
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- Meta table -->
+        <div class="result-meta">
+          <div class="meta-row">
+            <span class="meta-key">Method</span>
+            <span class="meta-val">FFT (136) + URL (20) → 156 features</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Image</span>
+            <span class="meta-val">Grayscale 128×128</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">URL</span>
+            <span class="meta-val">{{ url if url else 'Not found' }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">File</span>
+            <span class="meta-val">{{ filename }}</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <a href="/" class="btn-back">← Scan Another</a>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>QRShield &copy; 2024 &nbsp;·&nbsp; FFT + URL Fusion Pipeline</p>
+  </footer>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Confidence bar animation
+      const bar    = document.getElementById('confBar');
+      const val    = document.getElementById('confValue');
+      const target = parseFloat(bar.dataset.target);
+
+      setTimeout(() => {
+        bar.style.width = target + '%';
+        let current = 0;
+        const step = target / 60;
+        const iv = setInterval(() => {
+          current = Math.min(current + step, target);
+          val.textContent = current.toFixed(1) + '%';
+          if (current >= target) clearInterval(iv);
+        }, 16);
+      }, 600);
+
+      // Verdict flash
+      const overlay = document.getElementById('verdictOverlay');
+      setTimeout(() => overlay.classList.add('flash'), 100);
+      setTimeout(() => overlay.classList.add('gone'),  900);
+
+      // Badge entrance
+      const badge = document.getElementById('verdictBadge');
+      setTimeout(() => badge.classList.add('visible'), 400);
+    });
+  </script>
+</body>
+</html>

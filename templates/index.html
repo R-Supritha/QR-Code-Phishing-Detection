@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Shield — Phishing Detector</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <style>
+    /* Inline fallback — guarantees basic styling even if static path fails */
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap');
+  </style>
+</head>
+<body>
+
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="scan-line" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">▣</span>
+      <span class="logo-text">QR<strong>Shield</strong></span>
+    </div>
+    <nav class="header-nav">
+      <span class="nav-tag">v1.0</span>
+      <span class="nav-status"><span class="pulse"></span>System Online</span>
+    </nav>
+  </header>
+
+  <main class="main-wrap">
+
+    <section class="hero">
+      <p class="hero-eyebrow">[ THREAT ANALYSIS SYSTEM ]</p>
+      <h1 class="hero-title">
+        Detect Malicious<br/>
+        <em>QR Codes</em><br/>
+        Instantly.
+      </h1>
+      <p class="hero-sub">
+        Upload a QR code image. Our ML model analyzes pixel patterns via
+        FFT frequency decomposition to classify threats in real time.
+      </p>
+    </section>
+
+    <section class="upload-section">
+
+      {% if error %}
+      <div class="alert alert-error" role="alert">
+        <span class="alert-icon">⚠</span>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form id="uploadForm" action="/predict" method="POST" enctype="multipart/form-data">
+
+        <div class="drop-zone" id="dropZone">
+          <input
+            type="file"
+            id="fileInput"
+            name="file"
+            accept="image/*"
+            class="file-input"
+            required
+          />
+          <div class="drop-content" id="dropContent">
+            <div class="drop-icon">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="4" width="24" height="24" rx="2" stroke="currentColor" stroke-width="3"/>
+                <rect x="10" y="10" width="12" height="12" rx="1" fill="currentColor"/>
+                <rect x="36" y="4" width="24" height="24" rx="2" stroke="currentColor" stroke-width="3"/>
+                <rect x="42" y="10" width="12" height="12" rx="1" fill="currentColor"/>
+                <rect x="4" y="36" width="24" height="24" rx="2" stroke="currentColor" stroke-width="3"/>
+                <rect x="10" y="42" width="12" height="12" rx="1" fill="currentColor"/>
+                <rect x="36" y="36" width="8" height="8" rx="1" stroke="currentColor" stroke-width="3"/>
+                <rect x="52" y="36" width="8" height="8" rx="1" stroke="currentColor" stroke-width="3"/>
+                <rect x="36" y="52" width="8" height="8" rx="1" stroke="currentColor" stroke-width="3"/>
+                <rect x="52" y="52" width="8" height="8" rx="1" stroke="currentColor" stroke-width="3"/>
+              </svg>
+            </div>
+            <p class="drop-primary">Drop QR image here</p>
+            <p class="drop-secondary">or <span class="drop-link">click to browse</span></p>
+            <p class="drop-formats">PNG · JPG · BMP · GIF · WEBP &nbsp;·&nbsp; Max 16 MB</p>
+          </div>
+
+          <div class="drop-preview" id="dropPreview" style="display:none;">
+            <img id="previewImg" src="" alt="QR preview" />
+            <div class="preview-info">
+              <p class="preview-name" id="previewName"></p>
+              <p class="preview-size" id="previewSize"></p>
+              <button type="button" class="preview-change" id="changeBtn">Change file</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-analyze" id="analyzeBtn" disabled>
+          <span class="btn-text">Analyze QR Code</span>
+          <span class="btn-loader" id="btnLoader" style="display:none;">
+            <span class="spinner"></span> Scanning…
+          </span>
+          <span class="btn-arrow">→</span>
+        </button>
+
+      </form>
+
+      <div class="info-strip">
+        <div class="info-item">
+          <span class="info-num">01</span>
+          <span class="info-label">Upload Image</span>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-item">
+          <span class="info-num">02</span>
+          <span class="info-label">FFT Analysis</span>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-item">
+          <span class="info-num">03</span>
+          <span class="info-label">ML Prediction</span>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-item">
+          <span class="info-num">04</span>
+          <span class="info-label">Get Result</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>QRShield &copy; 2024 &nbsp;·&nbsp; Powered by FFT + ML Pipeline</p>
+  </footer>
+
+  <script src="/static/js/script.js"></script>
+</body>
+</html>

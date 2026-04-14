@@ -1,0 +1,6 @@
+{
+  "fft_dim": 136,
+  "url_dim": 20,
+  "total_dim": 156,
+  "layout": "fft_features | url_features"
+}
